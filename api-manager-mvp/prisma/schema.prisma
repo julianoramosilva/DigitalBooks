@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+  REVOKED
+}
+
+enum ActorType {
+  USER
+  CLIENT
+  ANONYMOUS
+}
+
+model User {
+  id            BigInt         @id @default(autoincrement())
+  name          String         @db.VarChar(120)
+  email         String         @unique @db.VarChar(160)
+  passwordHash  String         @db.VarChar(255)
+  status        UserStatus     @default(ACTIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  userRoles     UserRole[]
+  refreshTokens RefreshToken[]
+}
+
+model Role {
+  id        BigInt     @id @default(autoincrement())
+  name      String     @unique @db.VarChar(50)
+  createdAt DateTime   @default(now())
+  userRoles UserRole[]
+}
+
+model UserRole {
+  userId     BigInt
+  roleId     BigInt
+  assignedAt DateTime @default(now())
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model Service {
+  id              BigInt         @id @default(autoincrement())
+  name            String         @db.VarChar(120)
+  slug            String         @unique @db.VarChar(80)
+  protocol        String         @default("http") @db.VarChar(10)
+  host            String         @db.VarChar(255)
+  port            Int
+  basePath        String         @default("/") @db.VarChar(255)
+  healthcheckPath String?        @default("/health") @db.VarChar(255)
+  timeoutMs       Int            @default(10000)
+  isActive        Boolean        @default(true)
+  requiresAuth    Boolean        @default(true)
+  notes           String?        @db.Text
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  routes          ServiceRoute[]
+}
+
+model ServiceRoute {
+  id                 BigInt                      @id @default(autoincrement())
+  serviceId          BigInt
+  method             String                      @db.VarChar(10)
+  publicPathPrefix   String                      @db.VarChar(255)
+  targetPathPrefix   String                      @db.VarChar(255)
+  requiresAuth       Boolean                     @default(true)
+  requiredRole       String?                     @db.VarChar(50)
+  rateLimitPerMin    Int?
+  stripPrefix        Boolean                     @default(true)
+  isActive           Boolean                     @default(true)
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  service            Service                     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  clientPermissions  ApiClientRoutePermission[]
+
+  @@index([serviceId, method, publicPathPrefix])
+  @@unique([serviceId, method, publicPathPrefix])
+}
+
+model ApiClient {
+  id             BigInt                      @id @default(autoincrement())
+  name           String                      @db.VarChar(120)
+  apiKeyHash     String                      @unique @db.VarChar(255)
+  apiSecretHash  String?                     @db.VarChar(255)
+  status         ClientStatus                @default(ACTIVE)
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  permissions    ApiClientRoutePermission[]
+}
+
+model ApiClientRoutePermission {
+  id         BigInt       @id @default(autoincrement())
+  clientId   BigInt
+  routeId    BigInt
+  canInvoke  Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  client     ApiClient    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  route      ServiceRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, routeId])
+}
+
+model RefreshToken {
+  id         BigInt   @id @default(autoincrement())
+  userId     BigInt
+  tokenHash  String   @unique @db.VarChar(255)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id            BigInt   @id @default(autoincrement())
+  requestId     String   @db.VarChar(64)
+  actorType     ActorType
+  actorId       BigInt?
+  method        String   @db.VarChar(10)
+  path          String   @db.VarChar(255)
+  targetService String?  @db.VarChar(120)
+  statusCode    Int
+  ipAddress     String?  @db.VarChar(64)
+  userAgent     String?  @db.VarChar(255)
+  createdAt     DateTime @default(now())
+
+  @@index([requestId])
+  @@index([createdAt])
+}

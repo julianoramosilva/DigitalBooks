@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f8fafc; color:#0f172a; }
+    main { max-width:800px; margin:36px auto; background:#fff; border-radius:20px; padding:28px; box-shadow:0 10px 30px rgba(15,23,42,.06); }
+    label { display:block; margin:14px 0 6px; font-size:14px; }
+    input, textarea, select { width:100%; box-sizing:border-box; padding:12px 14px; border-radius:12px; border:1px solid #cbd5e1; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .actions { margin-top:20px; display:flex; gap:12px; }
+    button, a { padding:12px 16px; border-radius:12px; border:none; text-decoration:none; }
+    button { background:#0284c7; color:#fff; }
+    a { background:#e2e8f0; color:#0f172a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><%= title %></h1>
+    <form action="<%= action %>" method="post">
+      <div class="grid">
+        <div>
+          <label>Nome</label>
+          <input name="name" required value="<%= service?.name || '' %>" />
+        </div>
+        <div>
+          <label>Slug</label>
+          <input name="slug" required value="<%= service?.slug || '' %>" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Protocolo</label>
+          <select name="protocol">
+            <option value="http" <%= service?.protocol === 'http' ? 'selected' : '' %>>http</option>
+            <option value="https" <%= service?.protocol === 'https' ? 'selected' : '' %>>https</option>
+          </select>
+        </div>
+        <div>
+          <label>Host</label>
+          <input name="host" required value="<%= service?.host || '' %>" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Porta</label>
+          <input name="port" type="number" required value="<%= service?.port || 3001 %>" />
+        </div>
+        <div>
+          <label>Timeout (ms)</label>
+          <input name="timeoutMs" type="number" required value="<%= service?.timeoutMs || 10000 %>" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Base path</label>
+          <input name="basePath" value="<%= service?.basePath || '/' %>" />
+        </div>
+        <div>
+          <label>Healthcheck</label>
+          <input name="healthcheckPath" value="<%= service?.healthcheckPath || '/health' %>" />
+        </div>
+      </div>
+      <label>Observações</label>
+      <textarea name="notes" rows="4"><%= service?.notes || '' %></textarea>
+      <div class="actions">
+        <button type="submit">Salvar</button>
+        <a href="/dashboard/services">Cancelar</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

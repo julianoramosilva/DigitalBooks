@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f8fafc; color:#0f172a; }
+    header { background:#0f172a; color:#fff; padding:20px 28px; display:flex; justify-content:space-between; align-items:center; }
+    nav a { color:#7dd3fc; margin-right:16px; text-decoration:none; }
+    main { padding:28px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:28px; }
+    .card { background:#fff; border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(15,23,42,.06); }
+    table { width:100%; border-collapse:collapse; background:#fff; border-radius:16px; overflow:hidden; }
+    th, td { padding:12px 14px; border-bottom:1px solid #e2e8f0; text-align:left; }
+    form { margin:0; }
+    .logout { background:#1e293b; color:#fff; border:none; padding:10px 14px; border-radius:12px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 style="margin:0;">Dashboard</h1>
+      <div>Usuário: <%= user?.email %></div>
+    </div>
+    <div>
+      <nav>
+        <a href="/dashboard">Resumo</a>
+        <a href="/dashboard/services">Serviços</a>
+      </nav>
+      <form action="/session/logout" method="post">
+        <button class="logout" type="submit">Sair</button>
+      </form>
+    </div>
+  </header>
+  <main>
+    <section class="stats">
+      <div class="card"><strong>Serviços</strong><div style="font-size:34px;margin-top:8px;"><%= stats.services %></div></div>
+      <div class="card"><strong>Rotas</strong><div style="font-size:34px;margin-top:8px;"><%= stats.routes %></div></div>
+      <div class="card"><strong>Clientes API</strong><div style="font-size:34px;margin-top:8px;"><%= stats.clients %></div></div>
+    </section>
+
+    <section>
+      <h2>Últimos logs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Método</th>
+            <th>Path</th>
+            <th>Status</th>
+            <th>Serviço</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% logs.forEach(log => { %>
+            <tr>
+              <td><%= log.requestId %></td>
+              <td><%= log.method %></td>
+              <td><%= log.path %></td>
+              <td><%= log.statusCode %></td>
+              <td><%= log.targetService || '-' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

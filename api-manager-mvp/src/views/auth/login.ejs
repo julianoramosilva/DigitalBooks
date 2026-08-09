@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0f172a; color:#e2e8f0; margin:0; display:flex; min-height:100vh; align-items:center; justify-content:center; }
+    .card { width:100%; max-width:420px; background:#111827; border:1px solid #1f2937; border-radius:18px; padding:32px; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+    h1 { margin-top:0; }
+    label { display:block; font-size:14px; margin:14px 0 6px; }
+    input { width:100%; box-sizing:border-box; padding:12px 14px; border-radius:12px; border:1px solid #334155; background:#0b1220; color:#fff; }
+    button { width:100%; margin-top:18px; padding:12px 16px; background:#38bdf8; color:#082f49; border:none; border-radius:12px; font-weight:700; cursor:pointer; }
+    .hint { color:#94a3b8; font-size:13px; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>API Manager</h1>
+    <p>Login do painel administrativo</p>
+    <form action="/session/login" method="post">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required />
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" required />
+      <button type="submit">Entrar</button>
+    </form>
+    <p class="hint">Depois do seed, use o email e a senha definidos no arquivo .env.</p>
+  </div>
+</body>
+</html>

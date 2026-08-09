@@ -1,0 +1,16 @@
+[Unit]
+Description=Titans Perdidos API Manager
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/opt/api-manager
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/api-manager/.env
+ExecStart=/usr/bin/node /opt/api-manager/dist/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
